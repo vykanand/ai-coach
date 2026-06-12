@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coach — Employee Training</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#0f0f1a;color:#e0e0e0;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:#1a1a2e;border-bottom:1px solid #2a2a40}
+.topbar h1{font-size:1.3rem;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar nav{display:flex;gap:0.5rem}
+.topbar nav button{padding:0.5rem 1.2rem;border:1px solid #2a2a40;border-radius:8px;background:transparent;color:#a0a0b0;cursor:pointer;font-size:0.9rem}
+.topbar nav button:hover{background:#2a2a40;color:#e0e0e0}
+.topbar nav button.active{background:#667eea;color:#fff;border-color:#667eea}
+.page{display:none;padding:2rem;max-width:1200px;margin:0 auto}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin-top:1.5rem}
+.card{background:#1a1a2e;border:1px solid #2a2a40;border-radius:12px;padding:1.5rem;cursor:pointer;transition:border-color 0.2s,transform 0.2s}
+.card:hover{border-color:#667eea;transform:translateY(-2px)}
+.card h3{color:#e0e0e0;margin-bottom:0.5rem}
+.card .industry{display:inline-block;background:#667eea20;color:#667eea;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.75rem}
+.card .mode{display:inline-block;background:#764ba220;color:#764ba2;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.75rem;margin-left:0.3rem}
+.card p{color:#a0a0b0;font-size:0.85rem;margin-top:0.5rem}
+.card .modules{color:#667eea;font-size:0.8rem;margin-top:0.5rem}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:#1a1a2e;border:1px solid #2a2a40;border-radius:10px;padding:1.2rem;text-align:center}
+.stat-card .num{font-size:2rem;font-weight:700;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-card .label{color:#a0a0b0;font-size:0.8rem;margin-top:0.3rem}
+h2{font-size:1.5rem;margin-bottom:1rem}
+h2 span{color:#667eea}
+.section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.btn{padding:0.6rem 1.2rem;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem}
+.btn-primary{background:#667eea;color:#fff}
+.btn-primary:hover{background:#5a6fd6}
+.btn-secondary{background:#2a2a40;color:#e0e0e0;border:1px solid #3a3a50}
+.btn-secondary:hover{background:#3a3a50}
+.btn-danger{background:#e74c3c;color:#fff}
+.btn-sm{padding:0.4rem 0.8rem;font-size:0.8rem}
+table{width:100%;border-collapse:collapse;margin-top:1rem}
+th,td{padding:0.8rem 1rem;text-align:left;border-bottom:1px solid #2a2a40;font-size:0.9rem}
+th{color:#667eea;font-weight:600;font-size:0.8rem;text-transform:uppercase}
+td{color:#c0c0d0}
+tr:hover td{background:#1a1a2e}
+.badge{padding:0.2rem 0.6rem;border-radius:10px;font-size:0.75rem}
+.badge-green{background:#27ae6020;color:#27ae60}
+.badge-yellow{background:#f39c1220;color:#f39c12}
+
+/* Coach Interface */
+.coach-container{max-width:800px;margin:0 auto}
+.coach-header{margin-bottom:2rem;text-align:center}
+.coach-header h2{font-size:1.8rem}
+.coach-header .progress-bar{height:6px;background:#2a2a40;border-radius:3px;margin-top:1rem;overflow:hidden}
+.coach-header .progress-bar div{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:3px;transition:width 0.5s}
+.coach-progress-text{color:#a0a0b0;font-size:0.85rem;margin-top:0.5rem}
+.coach-module{background:#1a1a2e;border:1px solid #2a2a40;border-radius:12px;padding:2rem;margin-bottom:1.5rem}
+.coach-module .type-badge{display:inline-block;background:#667eea20;color:#667eea;padding:0.2rem 0.8rem;border-radius:4px;font-size:0.75rem;margin-bottom:1rem}
+.coach-module h3{font-size:1.3rem;margin-bottom:1rem;color:#e0e0e0}
+.coach-module .content{color:#c0c0d0;line-height:1.6;margin-bottom:1.5rem;font-size:1rem}
+.coach-module .step-content{background:#0f0f1a;border-left:3px solid #667eea;padding:1rem;border-radius:0 8px 8px 0;margin-bottom:1.5rem;line-height:1.6;color:#c0c0d0}
+.options{display:flex;flex-direction:column;gap:0.8rem}
+.option-btn{display:block;width:100%;text-align:left;padding:1rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:8px;color:#c0c0d0;cursor:pointer;font-size:0.95rem;transition:all 0.2s}
+.option-btn:hover{border-color:#667eea;background:#1a1a2e}
+.option-btn.selected{border-color:#667eea;background:#667eea15;color:#e0e0e0}
+.option-btn.correct{border-color:#27ae60;background:#27ae6015}
+.option-btn.incorrect{border-color:#e74c3c;background:#e74c3c15}
+.feedback-box{margin-top:1rem;padding:1rem;border-radius:8px;display:none;animation:fadeIn 0.3s}
+.feedback-box.show{display:block}
+.feedback-box.correct{background:#27ae6015;border:1px solid #27ae60;color:#27ae60}
+.feedback-box.incorrect{background:#e74c3c15;border:1px solid #e74c3c;color:#e74c3c}
+.feedback-box.info{background:#667eea15;border:1px solid #667eea;color:#667eea}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.coach-actions{display:flex;justify-content:space-between;margin-top:1.5rem}
+.coach-complete{text-align:center;padding:3rem}
+.coach-complete .score{font-size:3rem;font-weight:700;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.coach-complete p{color:#a0a0b0;margin-top:0.5rem}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.modal-content{background:#1a1a2e;border:1px solid #2a2a40;border-radius:12px;padding:2rem;width:90%;max-width:600px;max-height:80vh;overflow-y:auto}
+.modal-content h2{margin-bottom:1rem}
+.modal-content label{display:block;color:#a0a0b0;font-size:0.85rem;margin-top:1rem;margin-bottom:0.3rem}
+.modal-content input,.modal-content select,.modal-content textarea{width:100%;padding:0.7rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:6px;color:#e0e0e0;font-size:0.95rem}
+.modal-content textarea{min-height:100px;resize:vertical}
+.modal-content .btn{margin-top:1rem}
+.modal-actions{display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem}
+
+/* Template Editor */
+.editor-section{background:#1a1a2e;border:1px solid #2a2a40;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.editor-section h4{color:#667eea;margin-bottom:0.5rem}
+.editor-section .module-card{background:#0f0f1a;border:1px solid #2a2a40;border-radius:8px;padding:1rem;margin-bottom:0.8rem}
+.editor-section .module-card h5{color:#e0e0e0;margin-bottom:0.5rem}
+.editor-section .module-card .option-row{display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem;padding:0.3rem 0}
+.editor-section .module-card .option-row input{flex:1;padding:0.4rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:4px;color:#e0e0e0;font-size:0.85rem}
+.editor-section .module-card .option-row .score-input{width:60px}
+.empty-state{text-align:center;padding:3rem;color:#a0a0b0}
+.empty-state h3{color:#667eea;margin-bottom:0.5rem}
+.template-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.template-meta input,.template-meta select{flex:1;min-width:200px;padding:0.7rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:6px;color:#e0e0e0;font-size:0.95rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>AI Coach</h1>
+  <nav>
+    <button class="active" data-page="dashboard">Dashboard</button>
+    <button data-page="templates">Templates</button>
+    <button data-page="sessions">Sessions</button>
+  </nav>
+</div>
+
+<!-- Dashboard -->
+<div id="page-dashboard" class="page active">
+  <h2>Coach <span>Dashboard</span></h2>
+  <div class="stats-row" id="statsRow"></div>
+  <div class="section-header">
+    <h3 style="color:#a0a0b0;font-weight:400">Available Training Templates</h3>
+  </div>
+  <div class="grid" id="templateGrid"></div>
+</div>
+
+<!-- Templates -->
+<div id="page-templates" class="page">
+  <div class="section-header">
+    <h2>Training <span>Templates</span></h2>
+    <button class="btn btn-primary" onclick="showTemplateEditor()">+ New Template</button>
+  </div>
+  <div class="grid" id="templateGridFull"></div>
+</div>
+
+<!-- Sessions -->
+<div id="page-sessions" class="page">
+  <div class="section-header">
+    <h2>Coaching <span>Sessions</span></h2>
+  </div>
+  <div id="sessionsList"></div>
+</div>
+
+<!-- Coach Interface -->
+<div id="page-coach" class="page">
+  <div class="coach-container" id="coachContainer"></div>
+</div>
+
+<!-- Template Editor Modal -->
+<div class="modal" id="templateEditor">
+  <div class="modal-content">
+    <h2 id="editorTitle">New Template</h2>
+    <div class="template-meta">
+      <input id="tplId" placeholder="Template ID (e.g. sales-prospecting)" />
+      <input id="tplName" placeholder="Template Name" />
+    </div>
+    <div class="template-meta">
+      <input id="tplIndustry" placeholder="Industry (e.g. Banking, Sales)" />
+      <select id="tplMode" onchange="onModeChange()">
+        <option value="scenario">Scenario-based</option>
+        <option value="quiz">Quiz</option>
+        <option value="guide">Step-by-step Guide</option>
+      </select>
+    </div>
+    <textarea id="tplDesc" placeholder="Template description..."></textarea>
+
+    <div class="editor-section">
+      <h4>Modules</h4>
+      <div id="moduleList"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addModule()">+ Add Module</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeTemplateEditor()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- Start Session Modal -->
+<div class="modal" id="startSessionModal">
+  <div class="modal-content">
+    <h2>Start Coaching Session</h2>
+    <label>Employee Name</label>
+    <input id="sessionEmployee" placeholder="Enter employee name" />
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('startSessionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="startSession()">Start Session</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api/coach';
+let currentTemplate = null;
+let editingTemplateId = null;
+let moduleCounter = 0;
+
+function $(id){return document.getElementById(id)}
+
+function qs(s){return document.querySelector(s)}
+
+// Navigation
+document.querySelectorAll('.topbar nav button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.topbar nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $(`page-${btn.dataset.page}`).classList.add('active');
+    if (btn.dataset.page === 'dashboard') loadDashboard();
+    if (btn.dataset.page === 'templates') loadTemplates();
+    if (btn.dataset.page === 'sessions') loadSessions();
+  };
+});
+
+// API helpers
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  return res.json();
+}
+
+// Dashboard
+async function loadDashboard() {
+  const stats = await api('/stats');
+  if (!stats.success) return;
+  const d = stats.data;
+  $('statsRow').innerHTML = `
+    <div class="stat-card"><div class="num">${d.totalTemplates}</div><div class="label">Templates</div></div>
+    <div class="stat-card"><div class="num">${d.totalSessions}</div><div class="label">Total Sessions</div></div>
+    <div class="stat-card"><div class="num">${d.completedSessions}</div><div class="label">Completed</div></div>
+    <div class="stat-card"><div class="num">${d.inProgressSessions}</div><div class="label">In Progress</div></div>
+    <div class="stat-card"><div class="num">${d.avgScore}%</div><div class="label">Avg Score</div></div>
+    <div class="stat-card"><div class="num">${d.industries.length}</div><div class="label">Industries</div></div>
+  `;
+  const templates = await api('/templates');
+  if (!templates.success) return;
+  $('templateGrid').innerHTML = templates.data.length === 0
+    ? '<div class="empty-state"><h3>No templates yet</h3><p>Create your first training template to get started.</p></div>'
+    : templates.data.map(t => cardHTML(t, true)).join('');
+}
+
+function cardHTML(t, showStart) {
+  return `<div class="card" onclick="${showStart ? `openStartSession('${t.id}')` : `editTemplate('${t.id}')`}">
+    <h3>${t.name}</h3>
+    <div><span class="industry">${t.industry}</span><span class="mode">${t.mode}</span></div>
+    <p>${t.description || ''}</p>
+    <div class="modules">${t.modules} module${t.modules !== 1 ? 's' : ''}</div>
+  </div>`;
+}
+
+// Templates
+async function loadTemplates() {
+  const res = await api('/templates');
+  if (!res.success) return;
+  $('templateGridFull').innerHTML = res.data.length === 0
+    ? '<div class="empty-state"><h3>No templates yet</h3><p>Click "+ New Template" to create one.</p></div>'
+    : res.data.map(t => cardHTML(t, false)).join('');
+}
+
+function showTemplateEditor(tpl) {
+  editingTemplateId = tpl ? tpl.id : null;
+  $('editorTitle').textContent = tpl ? 'Edit Template' : 'New Template';
+  $('tplId').value = tpl ? tpl.id : '';
+  $('tplId').disabled = !!tpl;
+  $('tplName').value = tpl ? tpl.name : '';
+  $('tplIndustry').value = tpl ? tpl.industry : '';
+  $('tplMode').value = tpl ? tpl.mode : 'scenario';
+  $('tplDesc').value = tpl ? (tpl.description || '') : '';
+
+  moduleCounter = 0;
+  $('moduleList').innerHTML = '';
+  if (tpl && tpl.modules) {
+    tpl.modules.forEach(m => addModule(m));
+  }
+  if (!tpl || !tpl.modules || tpl.modules.length === 0) addModule();
+  $('templateEditor').classList.add('show');
+}
+
+function onModeChange() {
+  const mode = $('tplMode').value;
+  document.querySelectorAll('.module-card').forEach(function(card) {
+    const idx = card.id.replace('module-', '');
+    const stepInput = document.getElementById('step-complete-' + idx);
+    if (stepInput) stepInput.style.display = mode === 'guide' ? 'block' : 'none';
+    const optionsContainer = document.getElementById('module-options-' + idx);
+    if (optionsContainer) {
+      if (mode === 'guide') {
+        optionsContainer.innerHTML = '';
+      } else {
+        const opts = JSON.parse(card.dataset.options || '[]');
+        renderModuleOptions(parseInt(idx), opts, mode);
+      }
+    }
+  });
+}
+
+function closeTemplateEditor() {
+  $('templateEditor').classList.remove('show');
+  editingTemplateId = null;
+}
+
+function addModule(mod) {
+  const idx = moduleCounter++;
+  const isMod = mod || { id: '', title: '', type: 'scenario', content: '', options: [{ id: 'a', text: '', score: 5 }, { id: 'b', text: '', score: 3 }, { id: 'c', text: '', score: 1 }, { id: 'd', text: '', score: 0 }], stepComplete: '' };
+  const mode = $('tplMode').value;
+
+  const div = document.createElement('div');
+  div.className = 'module-card';
+  div.id = 'module-' + idx;
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h5>Module ${idx + 1}</h5>
+      <button class="btn btn-danger btn-sm" onclick="removeModule('module-${idx}')">×</button>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin:0.5rem 0">
+      <input placeholder="Module ID (e.g. m1)" value="${isMod.id}" onchange="updateModuleField(${idx},'id',this.value)" style="flex:1" />
+      <input placeholder="Title" value="${isMod.title}" onchange="updateModuleField(${idx},'title',this.value)" style="flex:2" />
+      <select onchange="updateModuleField(${idx},'type',this.value)" style="flex:1">
+        <option value="scenario" ${isMod.type === 'scenario' ? 'selected' : ''}>Scenario</option>
+        <option value="question" ${isMod.type === 'question' ? 'selected' : ''}>Question</option>
+        <option value="step" ${isMod.type === 'step' ? 'selected' : ''}>Step</option>
+      </select>
+    </div>
+    <textarea placeholder="Content / Scenario description" onchange="updateModuleField(${idx},'content',this.value)" style="width:100%;padding:0.5rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:4px;color:#e0e0e0;font-size:0.85rem;min-height:60px;margin-bottom:0.5rem">${isMod.content}</textarea>
+    <div id="module-options-${idx}"></div>
+    <input placeholder="Step completion text (for guide mode)" value="${isMod.stepComplete || ''}" onchange="updateModuleField(${idx},'stepComplete',this.value)" style="width:100%;padding:0.4rem;background:#0f0f1a;border:1px solid #2a2a40;border-radius:4px;color:#e0e0e0;font-size:0.85rem;display:${mode === 'guide' ? 'block' : 'none'}" id="step-complete-${idx}" />
+  `;
+  $('moduleList').appendChild(div);
+
+  // Store module data
+  div.dataset.id = isMod.id;
+  div.dataset.title = isMod.title;
+  div.dataset.type = isMod.type;
+  div.dataset.content = isMod.content;
+  div.dataset.stepComplete = isMod.stepComplete || '';
+  div.dataset.options = JSON.stringify(isMod.options || []);
+
+  renderModuleOptions(idx, isMod.options || [{ id: 'a', text: '', score: 5 }, { id: 'b', text: '', score: 3 }, { id: 'c', text: '', score: 1 }, { id: 'd', text: '', score: 0 }], mode);
+}
+
+function renderModuleOptions(idx, options, mode) {
+  if (mode === 'guide') {
+    document.getElementById('module-options-' + idx).innerHTML = '';
+    return;
+  }
+  const optionLetters = ['a','b','c','d','e','f'];
+  let html = '<div style="font-size:0.8rem;color:#a0a0b0;margin-bottom:0.3rem">Options (max 6):</div>';
+  options.forEach((opt, oi) => {
+    html += `<div class="option-row">
+      <span style="color:#667eea;font-weight:700;width:20px">${optionLetters[oi]}</span>
+      <input placeholder="Option text" value="${opt.text}" onchange="updateOption(${idx},${oi},'text',this.value)" />
+      <input class="score-input" type="number" placeholder="Score" value="${opt.score}" min="0" max="5" onchange="updateOption(${idx},${oi},'score',parseInt(this.value)||0)" />
+      <input placeholder="Feedback" value="${opt.feedback || ''}" onchange="updateOption(${idx},${oi},'feedback',this.value)" style="flex:1.5" />
+    </div>`;
+  });
+  if (options.length < 6) {
+    html += `<button class="btn btn-sm btn-secondary" onclick="addOption(${idx})">+ Option</button>`;
+  }
+  document.getElementById('module-options-' + idx).innerHTML = html;
+}
+
+function updateModuleField(idx, field, value) {
+  const div = document.getElementById('module-' + idx);
+  if (div) div.dataset[field] = value;
+}
+
+function updateOption(idx, oi, field, value) {
+  const div = document.getElementById('module-' + idx);
+  const opts = JSON.parse(div.dataset.options || '[]');
+  if (!opts[oi]) opts[oi] = { id: String.fromCharCode(97 + oi), text: '', score: 0, feedback: '' };
+  opts[oi][field] = value;
+  if (field === 'text') opts[oi].id = String.fromCharCode(97 + oi);
+  div.dataset.options = JSON.stringify(opts);
+}
+
+function addOption(idx) {
+  const div = document.getElementById('module-' + idx);
+  const opts = JSON.parse(div.dataset.options || '[]');
+  if (opts.length >= 6) return;
+  opts.push({ id: String.fromCharCode(97 + opts.length), text: '', score: 0, feedback: '' });
+  div.dataset.options = JSON.stringify(opts);
+  renderModuleOptions(idx, opts, document.getElementById('tplMode').value);
+}
+
+function removeModule(id) {
+  document.getElementById(id).remove();
+}
+
+function collectModules() {
+  const mode = $('tplMode').value;
+  const modules = [];
+  document.querySelectorAll('.module-card').forEach(card => {
+    const opts = JSON.parse(card.dataset.options || '[]');
+    const mod = {
+      id: card.dataset.id || 'mod-' + modules.length,
+      title: card.dataset.title || 'Module ' + (modules.length + 1),
+      type: mode === 'guide' ? 'step' : (card.dataset.type || 'scenario'),
+      content: card.dataset.content || ''
+    };
+    if (mode === 'guide') {
+      mod.stepComplete = card.dataset.stepComplete || 'Completed';
+    } else {
+      mod.options = opts.filter(o => o.text.trim());
+    }
+    modules.push(mod);
+  });
+  return modules;
+}
+
+async function saveTemplate() {
+  const tpl = {
+    id: $('tplId').value.trim(),
+    name: $('tplName').value.trim(),
+    industry: $('tplIndustry').value.trim(),
+    mode: $('tplMode').value,
+    description: $('tplDesc').value.trim(),
+    modules: collectModules()
+  };
+  if (!tpl.id || !tpl.name) { alert('ID and Name are required'); return; }
+  if (tpl.modules.length === 0) { alert('Add at least one module'); return; }
+  const res = await api('/templates', {
+    method: 'POST',
+    body: JSON.stringify(tpl)
+  });
+  if (res.success) {
+    closeTemplateEditor();
+    loadTemplates();
+  }
+}
+
+async function editTemplate(id) {
+  const res = await api('/templates/' + id);
+  if (res.success) showTemplateEditor(res.data);
+}
+
+// Sessions
+async function loadSessions() {
+  const res = await api('/sessions');
+  if (!res.success) return;
+  const s = res.data;
+  if (s.length === 0) {
+    $('sessionsList').innerHTML = '<div class="empty-state"><h3>No sessions yet</h3><p>Start a coaching session from the Dashboard.</p></div>';
+    return;
+  }
+  $('sessionsList').innerHTML = `<table>
+    <thead><tr><th>Employee</th><th>Template</th><th>Industry</th><th>Progress</th><th>Score</th><th>Status</th><th></th></tr></thead>
+    <tbody>${s.map(sess => {
+      const pct = sess.total > 0 ? Math.round((sess.progress / sess.total) * 100) : 0;
+      const scorePct = sess.maxScore > 0 ? Math.round((sess.score / sess.maxScore) * 100) : 0;
+      return `<tr>
+        <td><strong>${sess.employee}</strong></td>
+        <td>${sess.templateName}</td>
+        <td>${sess.industry}</td>
+        <td>${sess.progress}/${sess.total} (${pct}%)</td>
+        <td>${sess.maxScore > 0 ? sess.score + '/' + sess.maxScore + ' (' + scorePct + '%)' : '-'}</td>
+        <td><span class="badge ${sess.status === 'completed' ? 'badge-green' : 'badge-yellow'}">${sess.status}</span></td>
+        <td>
+          ${sess.status === 'in-progress' ? `<button class="btn btn-primary btn-sm" onclick="resumeSession('${sess.id}')">Resume</button>` : `<button class="btn btn-secondary btn-sm" onclick="viewSession('${sess.id}')">Review</button>`}
+          <button class="btn btn-danger btn-sm" onclick="deleteSession('${sess.id}')">×</button>
+        </td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+async function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  await api('/sessions/' + id, { method: 'DELETE' });
+  loadSessions();
+}
+
+// Start Session
+let startTemplateId = null;
+
+function openStartSession(tplId) {
+  startTemplateId = tplId;
+  $('sessionEmployee').value = '';
+  $('startSessionModal').classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+async function startSession() {
+  const employee = $('sessionEmployee').value.trim();
+  if (!employee) { alert('Enter employee name'); return; }
+  const res = await api('/sessions', {
+    method: 'POST',
+    body: JSON.stringify({ templateId: startTemplateId, employee })
+  });
+  if (res.success) {
+    closeModal('startSessionModal');
+    enterCoach(res.data.id);
+  }
+}
+
+// Coach Interface
+async function enterCoach(sessionId) {
+  const res = await api('/sessions/' + sessionId);
+  if (!res.success) return;
+  const { session, template } = res.data;
+
+  // Switch to coach view
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(`page-coach`).classList.add('active');
+  document.querySelectorAll('.topbar nav button').forEach(b => b.classList.remove('active'));
+
+  currentTemplate = template;
+  renderCoach(session, template);
+}
+
+async function resumeSession(sessionId) {
+  await enterCoach(sessionId);
+}
+
+async function viewSession(sessionId) {
+  const res = await api('/sessions/' + sessionId);
+  if (!res.success) return;
+  const { session, template } = res.data;
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(`page-coach`).classList.add('active');
+  document.querySelectorAll('.topbar nav button').forEach(b => b.classList.remove('active'));
+
+  renderCoachReview(session, template);
+}
+
+function renderCoach(session, template) {
+  const container = $('coachContainer');
+  const modules = template.modules;
+  const idx = session.currentModule;
+  const isComplete = session.status === 'completed';
+  const progress = Math.round((session.progress / modules.length) * 100);
+
+  if (isComplete && idx >= modules.length) {
+    const pct = modules.length > 0 ? Math.round((session.score / session.maxScore) * 100) : 0;
+    container.innerHTML = `<div class="coach-complete">
+      <h2>🎉 Session Complete!</h2>
+      <div class="score">${pct}%</div>
+      <p>${session.employee} scored ${session.score} out of ${session.maxScore}</p>
+      <button class="btn btn-primary" style="margin-top:1.5rem" onclick="showDashboard()">Back to Dashboard</button>
+      <button class="btn btn-secondary" style="margin-top:0.5rem" onclick="viewSession('${session.id}')">Review Answers</button>
+    </div>`;
+    return;
+  }
+
+  if (idx >= modules.length) {
+    container.innerHTML = `<div class="coach-complete">
+      <h2>🎉 All modules completed!</h2>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="finishSession('${session.id}')">Complete Session</button>
+    </div>`;
+    return;
+  }
+
+  const mod = modules[idx];
+  const isGuide = template.mode === 'guide';
+  const existingAnswer = session.answers.find(a => a.moduleId === mod.id);
+  const isAnswered = !!existingAnswer;
+
+  container.innerHTML = `
+    <div class="coach-header">
+      <h2>${template.name}</h2>
+      <p style="color:#a0a0b0">Coaching: <strong>${session.employee}</strong> — ${template.industry}</p>
+      <div class="progress-bar"><div style="width:${progress}%"></div></div>
+      <div class="coach-progress-text">Module ${session.progress + 1} of ${modules.length} (${progress}% complete)</div>
+    </div>
+    <div class="coach-module">
+      <div class="type-badge">${mod.type === 'step' ? '📋 Step' : mod.type === 'question' ? '❓ Question' : '🎭 Scenario'} ${idx + 1}</div>
+      <h3>${mod.title}</h3>
+      ${isGuide
+        ? `<div class="step-content">${mod.content}</div>`
+        : `<div class="content">${mod.content}</div>`
+      }
+      <div class="options" id="coachOptions">
+        ${isGuide
+          ? `<button class="btn btn-primary" onclick="completeStep('${session.id}','${mod.id}')">${mod.stepComplete || 'Mark as Complete'}</button>`
+          : (mod.options || []).map(o => {
+              const answered = existingAnswer && existingAnswer.optionId === o.id;
+              const cls = answered ? 'selected' : '';
+              return `<button class="option-btn ${cls}" data-oid="${o.id}" onclick="answerModule('${session.id}','${mod.id}','${o.id}')">${o.text}</button>`;
+            }).join('')
+        }
+      </div>
+      ${isAnswered && !isGuide ? renderFeedback(existingAnswer, mod) : ''}
+    </div>
+    ${isAnswered || isGuide ? `<div class="coach-actions">
+      <button class="btn btn-secondary" onclick="showDashboard()">← Dashboard</button>
+      <button class="btn btn-primary" onclick="nextModule('${session.id}')">Next →</button>
+    </div>` : ''}
+  `;
+}
+
+function renderFeedback(answer, mod) {
+  const option = mod.options.find(o => o.id === answer.optionId);
+  if (!option) return '';
+  const isCorrect = option.score === Math.max(...mod.options.map(o => o.score));
+  return `<div class="feedback-box show ${isCorrect ? 'correct' : 'incorrect'}">
+    <strong>${isCorrect ? '✅ Great choice!' : '💡 Consider this:'}</strong> ${option.feedback || 'No feedback provided.'}
+  </div>`;
+}
+
+async function answerModule(sessionId, moduleId, optionId) {
+  const res = await api(`/sessions/${sessionId}/answer`, {
+    method: 'POST',
+    body: JSON.stringify({ moduleId, optionId })
+  });
+  if (res.success) {
+    const sessRes = await api('/sessions/' + sessionId);
+    if (sessRes.success) renderCoach(sessRes.data.session, sessRes.data.template);
+  }
+}
+
+async function completeStep(sessionId, moduleId) {
+  const res = await api(`/sessions/${sessionId}/complete-step`, {
+    method: 'POST',
+    body: JSON.stringify({ moduleId })
+  });
+  if (res.success) {
+    const sessRes = await api('/sessions/' + sessionId);
+    if (sessRes.success) renderCoach(sessRes.data.session, sessRes.data.template);
+  }
+}
+
+async function nextModule(sessionId) {
+  const res = await api(`/sessions/${sessionId}/next`, { method: 'POST' });
+  if (res.success) {
+    const sessRes = await api('/sessions/' + sessionId);
+    if (sessRes.success) renderCoach(sessRes.data.session, sessRes.data.template);
+  }
+}
+
+async function finishSession(sessionId) {
+  const sessRes = await api('/sessions/' + sessionId);
+  if (sessRes.success) renderCoach(sessRes.data.session, sessRes.data.template);
+}
+
+function renderCoachReview(session, template) {
+  const container = $('coachContainer');
+  const pct = session.maxScore > 0 ? Math.round((session.score / session.maxScore) * 100) : 0;
+
+  container.innerHTML = `
+    <div class="coach-header">
+      <h2>📋 Session Review</h2>
+      <p style="color:#a0a0b0"><strong>${session.employee}</strong> — ${template.name} (${template.industry})</p>
+      <p style="color:#a0a0b0">Score: ${session.score}/${session.maxScore} (${pct}%) — ${session.status}</p>
+    </div>
+    ${template.modules.map((mod, i) => {
+      const answer = session.answers.find(a => a.moduleId === mod.id);
+      const isGuide = template.mode === 'guide';
+      const option = answer && !isGuide ? mod.options.find(o => o.id === answer.optionId) : null;
+      const isCorrect = option ? option.score === Math.max(...mod.options.map(o => o.score)) : false;
+      return `<div class="coach-module">
+        <div class="type-badge">${mod.type} ${i + 1}</div>
+        <h3>${mod.title}</h3>
+        <div class="content">${mod.content}</div>
+        ${isGuide && answer ? `<div style="color:#27ae60">✅ ${mod.stepComplete || 'Completed'}</div>` : ''}
+        ${option ? `<div style="margin-top:0.5rem;padding:0.5rem;background:#0f0f1a;border-radius:6px;border-left:3px solid ${isCorrect ? '#27ae60' : '#e74c3c'}"><strong>Answer:</strong> ${option.text} <span style="color:${isCorrect ? '#27ae60' : '#e74c3c'}">(${answer.score}/${answer.maxScore})</span></div>` : ''}
+        ${option && option.feedback ? `<div style="margin-top:0.3rem;color:#a0a0b0;font-size:0.85rem">💡 ${option.feedback}</div>` : ''}
+        ${!answer && !isGuide ? '<div style="color:#a0a0b0;font-style:italic">Not answered</div>' : ''}
+      </div>`;
+    }).join('')}
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn btn-primary" onclick="showDashboard()">Back to Dashboard</button>
+    </div>
+  `;
+}
+
+function showDashboard() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('page-dashboard').classList.add('active');
+  document.querySelectorAll('.topbar nav button').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-page="dashboard"]').classList.add('active');
+  loadDashboard();
+}
+
+// Init
+loadDashboard();
+</script>
+</body>
+</html>

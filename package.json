@@ -1,0 +1,17 @@
+{
+  "name": "utility",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "pip install -r requirements.txt",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "AI-powered employee coaching platform with template-driven training modules",
+  "dependencies": {
+    "express": "^5.1.0",
+    "lowdb": "^1.0.0"
+  }
+}

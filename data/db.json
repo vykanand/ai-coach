@@ -1,0 +1,706 @@
+{
+  "templates": [
+    {
+      "id": "banking-service",
+      "name": "Banking Customer Service Excellence",
+      "industry": "Banking",
+      "description": "Handle customer inquiries, complaints, and service requests with professionalism and empathy.",
+      "mode": "scenario",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "Customer with Billing Inquiry",
+          "type": "scenario",
+          "content": "A customer calls angrily about an overdraft fee they believe is unfair. They claim they had sufficient funds when they made the transaction.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Explain the bank policy and state the fee is valid",
+              "feedback": "Too rigid. The customer needs empathy first.",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "text": "Apologize and immediately reverse the fee",
+              "feedback": "Good intention but may not follow policy. Investigate first.",
+              "score": 3
+            },
+            {
+              "id": "c",
+              "text": "Listen actively, acknowledge frustration, explain you will review the transaction and call them back",
+              "feedback": "Excellent! You showed empathy and set clear expectations.",
+              "score": 5
+            },
+            {
+              "id": "d",
+              "text": "Transfer to a supervisor immediately",
+              "feedback": "Avoid transferring without first attempting to resolve.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "title": "New Account Opening",
+          "type": "scenario",
+          "content": "A young professional wants to open their first checking account but is confused about the different options and fees.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Recommend the most premium account with highest fees",
+              "feedback": "Not suitable for their needs. Understand their situation first.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "Ask about their monthly transactions, direct deposit, and savings goals before recommending",
+              "feedback": "Perfect! Needs-based selling builds trust.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "Give them a brochure and tell them to read it",
+              "feedback": "Too passive. Guide them through the process.",
+              "score": 2
+            },
+            {
+              "id": "d",
+              "text": "Open a basic account and say they can upgrade later",
+              "feedback": "Decent but lacks personalization.",
+              "score": 3
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "title": "Fraud Alert Call",
+          "type": "scenario",
+          "content": "You detect suspicious activity on a customer's credit card. You need to call and inform them.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Call and immediately ask if they made the transactions",
+              "feedback": "Okay but could cause unnecessary panic.",
+              "score": 3
+            },
+            {
+              "id": "b",
+              "text": "Send an automated email alert and wait for them to call back",
+              "feedback": "Too slow. Fraud requires immediate action.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "Call, verify their identity first, then calmly explain the detected activity and next steps",
+              "feedback": "Excellent! Security first, clear communication.",
+              "score": 5
+            },
+            {
+              "id": "d",
+              "text": "Block the card first, then try to reach them",
+              "feedback": "Proactive security is good but confirm fraud first.",
+              "score": 4
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "title": "Loan Application Follow-up",
+          "type": "scenario",
+          "content": "A small business owner applied for a loan a week ago. They call you daily asking for status updates. The application is still being processed.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Say it's still processing and ask them to be patient",
+              "feedback": "Dismissive. They need reassurance.",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "text": "Give them a specific date and time for the next update, and proactively call them before they call you",
+              "feedback": "Outstanding! Proactive communication reduces anxiety.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "Transfer to the loan processing department",
+              "feedback": "Shifting responsibility instead of owning it.",
+              "score": 1
+            },
+            {
+              "id": "d",
+              "text": "Check the system and give them whatever details you can find",
+              "feedback": "Good effort but set expectations for follow-up.",
+              "score": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sales-cold-calling",
+      "name": "Cold Calling Mastery",
+      "industry": "Sales",
+      "description": "Master the art of cold calling — from the first hello to closing interest.",
+      "mode": "scenario",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "The First 10 Seconds",
+          "type": "scenario",
+          "content": "You're calling a decision-maker at a mid-size company. The phone rings and they answer: \"Hello?\"",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"Hi, this is [Name] from [Company]. How are you today?\"",
+              "feedback": "Too vague. They don't know why you're calling.",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "text": "\"Hi [Name], this is [Name] from [Company]. I help companies like yours reduce operational costs by 20%. Got 90 seconds?\"",
+              "feedback": "Strong opening! Value statement + respect for their time.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "\"Is this [Name]? I'm selling [product]. Are you interested?\"",
+              "feedback": "Too direct and salesy. No value established.",
+              "score": 1
+            },
+            {
+              "id": "d",
+              "text": "\"Hi [Name], I was hoping to email you some information about our services. Can I get your email?\"",
+              "feedback": "Weak. You're avoiding the conversation.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "title": "Handling Objections",
+          "type": "scenario",
+          "content": "After your pitch, the prospect says: \"We're happy with our current vendor. We're not looking to switch.\"",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"Okay, thanks for your time. I'll check back in 6 months.\"",
+              "feedback": "Giving up too easily.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "\"I understand. Just out of curiosity, what do you like most about your current vendor?\"",
+              "feedback": "Great! Opens a discovery conversation.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "\"Our solution is much better than theirs. Let me tell you why.\"",
+              "feedback": "Aggressive. You're dismissing their choice.",
+              "score": 2
+            },
+            {
+              "id": "d",
+              "text": "\"Can I send you a comparison sheet?\"",
+              "feedback": "Passive. They said no, listen first.",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "title": "Getting Past the Gatekeeper",
+          "type": "scenario",
+          "content": "A receptionist answers: \"Hello, [Company Name]. How may I direct your call?\"",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"Can I speak to the decision-maker please?\"",
+              "feedback": "Too vague. Gatekeepers are trained to block this.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "\"Hi! This is [Name] from [Company]. I'm following up on some research we did on your industry. Who handles your [area]?\"",
+              "feedback": "Smooth! Sound prepared and credible.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "\"Is [Name] available?\"",
+              "feedback": "Too familiar. You haven't established context.",
+              "score": 2
+            },
+            {
+              "id": "d",
+              "text": "Hang up and try another time",
+              "feedback": "Avoidance. Every call is an opportunity.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "title": "Closing for Next Step",
+          "type": "scenario",
+          "content": "The conversation went well. The prospect seems interested. How do you close?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"So, are you interested in buying?\"",
+              "feedback": "Too abrupt. You haven't built enough value.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "\"Based on what you shared, I think a 15-minute demo could show you exactly how we solve [their pain point]. Does Tuesday or Wednesday work better?\"",
+              "feedback": "Excellent! Specific, value-driven, and assumes interest.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "\"Let me send you some info and I'll call you next week.\"",
+              "feedback": "Weak close. Delays the momentum.",
+              "score": 2
+            },
+            {
+              "id": "d",
+              "text": "\"Can I add you to our newsletter?\"",
+              "feedback": "You lost the sale. Way too passive.",
+              "score": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real-estate-showing",
+      "name": "Property Showing Mastery",
+      "industry": "Real Estate",
+      "description": "Learn how to conduct effective property showings that convert lookers into buyers.",
+      "mode": "guide",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "Pre-Show Preparation",
+          "type": "step",
+          "content": "Review buyer profile, prepare property highlights, check access, arrive 15 min early. Open all curtains, turn on lights, set comfortable temperature.",
+          "stepComplete": "I have prepared for the showing"
+        },
+        {
+          "id": "m2",
+          "title": "First Impressions",
+          "type": "step",
+          "content": "Greet buyers warmly. Start with curb appeal — highlight landscaping, entryway, neighborhood features. Let them take it in before talking.",
+          "stepComplete": "I have mastered the first impression"
+        },
+        {
+          "id": "m3",
+          "title": "Feature-Benefit Framing",
+          "type": "step",
+          "content": "For every feature, state the benefit. \"This kitchen has quartz countertops (feature) which means no sealing and easy maintenance (benefit).\"",
+          "stepComplete": "I can frame features as benefits"
+        },
+        {
+          "id": "m4",
+          "title": "Handling Objections on Site",
+          "type": "step",
+          "content": "When buyer says \"this room is small\", respond: \"It's cozy, but notice how the layout flows into the living area — perfect for entertaining.\"",
+          "stepComplete": "I can handle objections gracefully"
+        },
+        {
+          "id": "m5",
+          "title": "Closing the Showing",
+          "type": "step",
+          "content": "Ask for feedback during the showing. End with: \"On a scale of 1-10, how does this feel compared to what you're looking for?\" Schedule follow-up.",
+          "stepComplete": "I can close showings effectively"
+        }
+      ]
+    },
+    {
+      "id": "insurance-needs",
+      "name": "Insurance Needs Assessment",
+      "industry": "Insurance",
+      "description": "Learn to assess client needs and recommend appropriate insurance products.",
+      "mode": "quiz",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "Needs Analysis Basics",
+          "type": "question",
+          "content": "What is the first step in a needs-based insurance assessment?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Recommend the most popular policy",
+              "feedback": "Wrong. Needs assessment comes before recommendations.",
+              "score": 0
+            },
+            {
+              "id": "b",
+              "text": "Ask open-ended questions about their financial situation and goals",
+              "feedback": "Correct! Understand their world first.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "Explain all product features",
+              "feedback": "Wrong. Features without context are meaningless.",
+              "score": 0
+            },
+            {
+              "id": "d",
+              "text": "Discuss pricing options",
+              "feedback": "Wrong. Price discussion comes after value is established.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "title": "Life Insurance",
+          "type": "question",
+          "content": "Which client profile is the BEST candidate for term life insurance?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A 65-year-old retiree with paid-off mortgage and no dependents",
+              "feedback": "Wrong. Term life is for temporary coverage needs.",
+              "score": 0
+            },
+            {
+              "id": "b",
+              "text": "A 35-year-old parent with young children and a mortgage",
+              "feedback": "Correct! Term life covers their highest-risk years.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "A wealthy investor seeking tax-advantaged savings",
+              "feedback": "Wrong. That's better suited for whole life or investments.",
+              "score": 0
+            },
+            {
+              "id": "d",
+              "text": "A single person with no debts",
+              "feedback": "Wrong. Minimal need for death benefit.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "title": "Health Insurance",
+          "type": "question",
+          "content": "A client says they want the lowest monthly premium. What should you do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Show them the cheapest plan available",
+              "feedback": "Wrong. Low premium often means high deductible.",
+              "score": 0
+            },
+            {
+              "id": "b",
+              "text": "Explain the trade-off between premium and out-of-pocket costs, then assess their health needs and risk tolerance",
+              "feedback": "Correct! Educate before recommending.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "Tell them all plans are basically the same",
+              "feedback": "Wrong. Misleading and unprofessional.",
+              "score": 0
+            },
+            {
+              "id": "d",
+              "text": "Recommend a high-deductible plan with an HSA",
+              "feedback": "Potentially good but only if appropriate for their situation.",
+              "score": 0
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "title": "Handling Price Objections",
+          "type": "question",
+          "content": "A client says \"this is too expensive.\" What is the BEST response?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Show them cheaper options immediately",
+              "feedback": "Wrong. You're confirming price is the only concern.",
+              "score": 0
+            },
+            {
+              "id": "b",
+              "text": "\"I understand. Let's revisit what coverage matters most to you and see what we can prioritize.\"",
+              "feedback": "Correct! Reframe around value and priorities.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "\"It's actually very reasonable for the coverage.\"",
+              "feedback": "Defensive. You're not addressing their concern.",
+              "score": 0
+            },
+            {
+              "id": "d",
+              "text": "Offer a discount",
+              "feedback": "Wrong. Undermines your value and their trust.",
+              "score": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leadership-feedback",
+      "name": "Giving Effective Feedback",
+      "industry": "Leadership",
+      "description": "Master the art of giving constructive feedback that motivates and develops your team.",
+      "mode": "scenario",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "Correcting an Error",
+          "type": "scenario",
+          "content": "A team member submitted a report with significant errors. This is the second time this has happened. How do you address it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"Your report had errors again. Be more careful next time.\"",
+              "feedback": "Too harsh and lacks guidance.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "\"I noticed some errors in the report. Let's sit down and go through it together so we can create a checklist for next time.\"",
+              "feedback": "Excellent! Constructive, supportive, and solution-oriented.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "Fix the errors yourself and say nothing",
+              "feedback": "Avoidance. They won't learn and you'll resent it.",
+              "score": 1
+            },
+            {
+              "id": "d",
+              "text": "Send an email about quality standards to the whole team",
+              "feedback": "Passive-aggressive. Address the individual directly.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "title": "Praising Good Work",
+          "type": "scenario",
+          "content": "A junior team member went above and beyond on a project, delivering ahead of schedule with exceptional quality.",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"Good job.\"",
+              "feedback": "Too vague. They won't know what to repeat.",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "text": "\"The way you handled the client presentation was outstanding. Your preparation and confidence really showed. What did you learn from this?\"",
+              "feedback": "Perfect! Specific, behavioral, and reinforces growth.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "Give them a bonus but don't say anything specific",
+              "feedback": "The bonus is nice but without specific feedback they won't know what to replicate.",
+              "score": 3
+            },
+            {
+              "id": "d",
+              "text": "Wait for the annual review to mention it",
+              "feedback": "Too late. Feedback should be immediate.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "title": "Team Member Losing Motivation",
+          "type": "scenario",
+          "content": "A previously high-performing team member has been disengaged, missing deadlines and showing up late. How do you approach this?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Write them up formally for the missed deadlines",
+              "feedback": "Punitive without understanding the root cause.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "Ask them casually if everything is okay",
+              "feedback": "Good start but too vague to address work performance.",
+              "score": 3
+            },
+            {
+              "id": "c",
+              "text": "Schedule a private 1:1. Start by acknowledging their past contributions, express concern about recent changes, and ask open-ended questions about how they're doing",
+              "feedback": "Excellent! Shows care, opens dialogue, and addresses the issue directly.",
+              "score": 5
+            },
+            {
+              "id": "d",
+              "text": "Ignore it and hope it improves",
+              "feedback": "Avoidance. Problems don't fix themselves.",
+              "score": 1
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "title": "Delegating a Critical Task",
+          "type": "scenario",
+          "content": "You need to delegate an important client presentation to a team member who has never done one before. They seem nervous.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Do it yourself to ensure quality",
+              "feedback": "You're not developing your team.",
+              "score": 2
+            },
+            {
+              "id": "b",
+              "text": "\"You're doing the presentation. Figure it out.\"",
+              "feedback": "No support. Sets them up to fail.",
+              "score": 1
+            },
+            {
+              "id": "c",
+              "text": "\"I'd like you to lead this presentation. I'll share a template, we can rehearse together, and I'll be there to support you. How does that sound?\"",
+              "feedback": "Perfect! Clear expectations + support + autonomy.",
+              "score": 5
+            },
+            {
+              "id": "d",
+              "text": "Ask them if they want to do it",
+              "feedback": "Too optional. You're the leader — decide and support.",
+              "score": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hospitality-service",
+      "name": "Hospitality Guest Service Excellence",
+      "industry": "Hospitality",
+      "description": "Deliver world-class guest experiences from check-in to check-out.",
+      "mode": "scenario",
+      "modules": [
+        {
+          "id": "m1",
+          "title": "Guest Complaint About Room",
+          "type": "scenario",
+          "content": "A guest at check-in says their room smells like smoke and they specifically requested a non-smoking room. They are visibly upset.",
+          "options": [
+            {
+              "id": "a",
+              "text": "\"I'm sorry. Let me see what rooms we have available.\"",
+              "feedback": "Okay but lacks warmth and urgency.",
+              "score": 3
+            },
+            {
+              "id": "b",
+              "text": "\"I completely understand your frustration. Let me personally find you the best available room and I'll have someone bring you a complimentary welcome tray. Is there anything else I can do?\"",
+              "feedback": "Outstanding! Ownership + empathy + recovery gesture.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "\"That's strange. Are you sure you booked non-smoking?\"",
+              "feedback": "Never question the guest. Empathy first.",
+              "score": 1
+            },
+            {
+              "id": "d",
+              "text": "Call housekeeping to ask about the room",
+              "feedback": "Guest is waiting while you investigate. Handle it faster.",
+              "score": 2
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "title": "VIP Guest Arrival",
+          "type": "scenario",
+          "content": "A VIP guest who stays frequently is arriving. You know they prefer a top-floor room with a city view and like having fresh flowers in the room.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Handle check-in as normal — they're a regular and know the process",
+              "feedback": "Missed opportunity. VIPs expect personalized recognition.",
+              "score": 1
+            },
+            {
+              "id": "b",
+              "text": "Pre-assign their preferred room, ensure flowers are placed, personally greet them by name at check-in, and acknowledge their loyalty",
+              "feedback": "Perfect! Anticipating needs is the hallmark of great service.",
+              "score": 5
+            },
+            {
+              "id": "c",
+              "text": "Upgrade them to a suite without asking",
+              "feedback": "Nice gesture but flowers show more personal attention.",
+              "score": 3
+            },
+            {
+              "id": "d",
+              "text": "Send an email before arrival asking if they have any special requests",
+              "feedback": "Good but too late if they arrive today.",
+              "score": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "sess-1781216611208-y388",
+      "templateId": "banking-service",
+      "employee": "Karen",
+      "status": "in-progress",
+      "currentModule": 1,
+      "answers": [
+        {
+          "moduleId": "m1",
+          "optionId": "c",
+          "score": 5,
+          "maxScore": 5
+        }
+      ],
+      "score": 5,
+      "maxScore": 5,
+      "progress": 1,
+      "total": 4,
+      "startedAt": "2026-06-11T22:23:31.208Z",
+      "completedAt": null
+    },
+    {
+      "id": "sess-1781216991214-zhi0",
+      "templateId": "sales-cold-calling",
+      "employee": "kty",
+      "status": "in-progress",
+      "currentModule": 0,
+      "answers": [],
+      "score": 0,
+      "maxScore": 0,
+      "progress": 0,
+      "total": 4,
+      "startedAt": "2026-06-11T22:29:51.214Z",
+      "completedAt": null
+    }
+  ]
+}

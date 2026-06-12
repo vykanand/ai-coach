@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voca - AI Voice Coach</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #08080f;
+  --surface: #0d0d1a;
+  --surface2: #13132a;
+  --border: #1e1e3a;
+  --primary: #6c5ce7;
+  --primary-glow: rgba(108,92,231,0.3);
+  --accent: #00cec9;
+  --accent2: #fd79a8;
+  --text: #e8e8f0;
+  --text2: #8888aa;
+  --success: #00b894;
+  --warning: #fdcb6e;
+  --danger: #e17055;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+.bg-orbs{
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+}
+.bg-orbs span{
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:0.12;
+  animation:orbFloat 20s ease-in-out infinite;
+}
+.bg-orbs span:nth-child(1){width:600px;height:600px;background:var(--primary);top:-10%;left:-10%}
+.bg-orbs span:nth-child(2){width:500px;height:500px;background:var(--accent);bottom:-10%;right:-10%;animation-delay:-7s}
+.bg-orbs span:nth-child(3){width:400px;height:400px;background:var(--accent2);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-14s}
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,-30px) scale(1.05)}
+  66%{transform:translate(-20px,20px) scale(0.95)}
+}
+
+/* === SCREENS === */
+.screen{display:none;position:fixed;inset:0;z-index:1;overflow-y:auto;padding:2rem}
+.screen.active{display:flex;flex-direction:column;align-items:center}
+.screen-center{justify-content:center}
+
+/* === WELCOME === */
+#welcome{text-align:center}
+.logo{font-size:3.5rem;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.3rem;letter-spacing:-2px}
+.tagline{font-size:1.1rem;color:var(--text2);margin-bottom:2.5rem;font-weight:300}
+.feature-grid{display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem}
+.f-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;width:180px;text-align:center}
+.f-card .icon{font-size:1.8rem;margin-bottom:0.4rem}
+.f-card h4{font-size:0.85rem;font-weight:600}
+.f-card p{font-size:0.7rem;color:var(--text2);margin-top:0.2rem}
+.btn-primary{
+  padding:0.9rem 2.5rem;border:none;border-radius:50px;
+  background:linear-gradient(135deg,var(--primary),#a29bfe);
+  color:#fff;font-size:1rem;font-weight:600;cursor:pointer;
+  transition:all 0.3s;box-shadow:0 4px 30px var(--primary-glow);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 40px var(--primary-glow)}
+.btn-secondary{
+  padding:0.7rem 1.8rem;border:1px solid var(--border);border-radius:50px;
+  background:var(--surface);color:var(--text);font-size:0.85rem;font-weight:500;
+  cursor:pointer;transition:all 0.3s;
+}
+.btn-secondary:hover{background:var(--surface2);border-color:var(--primary)}
+.btn-danger{padding:0.7rem 1.8rem;border:1px solid var(--danger);border-radius:50px;background:transparent;color:var(--danger);font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.3s}
+.btn-danger:hover{background:var(--danger);color:#fff}
+
+/* === SETUP / PERSONA === */
+#setup{justify-content:flex-start;padding-top:2.5rem}
+.page-inner{width:100%;max-width:1000px}
+.s-title{font-size:1.8rem;font-weight:800;margin-bottom:0.2rem}
+.s-title span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.s-sub{color:var(--text2);font-size:0.9rem;margin-bottom:2rem;font-weight:300}
+
+.tabs{display:flex;gap:0;margin-bottom:2rem;background:var(--surface);border-radius:12px;padding:0.3rem;border:1px solid var(--border);width:fit-content}
+.tab{padding:0.6rem 1.5rem;border:none;border-radius:10px;background:transparent;color:var(--text2);font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.3s}
+.tab.active{background:var(--primary);color:#fff}
+.tab:hover:not(.active){color:var(--text)}
+
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+.p-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;
+}
+.p-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.p-card-top{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.6rem}
+.p-avatar{
+  width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;border:2px solid var(--border);transition:all 0.3s
+}
+.p-card:hover .p-avatar{border-color:var(--primary)}
+.p-name{font-weight:600;font-size:0.95rem}
+.p-role{font-size:0.75rem;color:var(--text2)}
+.p-desc{font-size:0.8rem;color:var(--text2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-badge{display:inline-block;margin-top:0.5rem;padding:0.15rem 0.6rem;border-radius:12px;font-size:0.65rem;font-weight:600}
+
+/* Custom form */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.8rem;color:var(--text2);margin-bottom:0.3rem;font-weight:500}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:0.7rem 1rem;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:0.9rem;outline:none;transition:border-color 0.3s;
+  font-family:inherit;
+}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--primary)}
+.form-group textarea{min-height:100px;resize:vertical}
+.form-row{display:flex;gap:1rem}
+.form-row .form-group{flex:1}
+
+/* === CALL SCREEN === */
+#call{padding:0;overflow:hidden}
+.call-layout{display:flex;flex-direction:column;height:100vh;width:100%}
+
+.call-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.8rem 1.5rem;background:rgba(8,8,15,0.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);z-index:10;flex-shrink:0;
+}
+.call-top-left{display:flex;align-items:center;gap:0.8rem}
+.call-back{background:none;border:none;color:var(--text2);font-size:1.3rem;cursor:pointer;padding:0.2rem;line-height:1}
+.call-avatar-sm{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.call-name{font-weight:600;font-size:0.9rem}
+.call-role{font-size:0.7rem;color:var(--text2)}
+.call-timer{font-family:monospace;font-size:1.1rem;color:var(--accent);font-weight:600;letter-spacing:1px}
+.call-end-btn{padding:0.5rem 1.2rem;border:1px solid var(--danger);border-radius:20px;background:transparent;color:var(--danger);font-size:0.8rem;font-weight:500;cursor:pointer;transition:all 0.3s}
+.call-end-btn:hover{background:var(--danger);color:#fff}
+
+/* Main call area */
+.call-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:1rem}
+
+/* Central avatar with voice visualization */
+.call-center{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem}
+.call-avatar-lg{
+  width:160px;height:160px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:4.5rem;position:relative;z-index:2;
+  background:linear-gradient(135deg,var(--surface2),var(--border));
+  border:3px solid var(--border);transition:all 0.4s;
+  box-shadow:0 0 40px rgba(0,0,0,0.5);
+}
+.call-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid var(--primary);opacity:0;pointer-events:none;
+}
+.call-ring:nth-child(1){animation:ringPulse 2.5s ease-out infinite}
+.call-ring:nth-child(2){animation:ringPulse 2.5s ease-out infinite 0.5s}
+.call-ring:nth-child(3){animation:ringPulse 2.5s ease-out infinite 1s}
+.call-ring:nth-child(4){animation:ringPulse 2.5s ease-out infinite 1.5s}
+@keyframes ringPulse{
+  0%{transform:scale(0.85);opacity:0.5}
+  100%{transform:scale(1.8);opacity:0}
+}
+.call-center.speaking .call-avatar-lg{border-color:var(--accent);box-shadow:0 0 60px rgba(0,206,201,0.3),0 0 120px rgba(0,206,201,0.1);animation:avatarBreathe 1.2s ease-in-out infinite}
+@keyframes avatarBreathe{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.04)}
+}
+.call-center.speaking .call-ring{border-color:var(--accent)}
+.call-center.listening .call-avatar-lg{border-color:var(--primary);box-shadow:0 0 60px var(--primary-glow),0 0 120px var(--primary-glow)}
+
+/* Waveform */
+.waveform{display:flex;align-items:center;gap:3px;height:40px;position:absolute;bottom:10px;z-index:3;opacity:0;transition:opacity 0.3s;left:50%;transform:translateX(-50%)}
+.waveform.active{opacity:1}
+.waveform span{
+  width:4px;background:var(--accent);border-radius:2px;
+  animation:waveAnim 0.8s ease-in-out infinite;
+}
+.waveform span:nth-child(1){height:12px;animation-delay:0s}
+.waveform span:nth-child(2){height:24px;animation-delay:0.1s}
+.waveform span:nth-child(3){height:36px;animation-delay:0.2s}
+.waveform span:nth-child(4){height:24px;animation-delay:0.3s}
+.waveform span:nth-child(5){height:12px;animation-delay:0.4s}
+@keyframes waveAnim{
+  0%,100%{transform:scaleY(0.6)}
+  50%{transform:scaleY(1)}
+}
+.cursor{display:inline-block;animation:blink 0.7s step-end infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+
+/* Status */
+.call-status{font-size:0.85rem;color:var(--text2);margin-bottom:1rem;transition:all 0.3s;height:24px}
+.call-status.active{color:var(--accent);font-weight:500}
+.call-status.listening{color:var(--primary);font-weight:500}
+
+/* Transcript */
+.transcript-area{
+  width:100%;max-width:600px;max-height:200px;overflow-y:auto;
+  padding:0.8rem 1rem;border-radius:12px;
+  background:rgba(13,13,26,0.8);backdrop-filter:blur(10px);
+  border:1px solid var(--border);margin-bottom:1rem;
+  scroll-behavior:smooth;
+}
+.transcript-area::-webkit-scrollbar{width:3px}
+.transcript-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.t-item{font-size:0.8rem;margin-bottom:0.5rem;line-height:1.4;animation:fadeUp 0.3s ease-out}
+.t-item:last-child{margin-bottom:0}
+.t-item .speaker{font-weight:600;font-size:0.7rem;color:var(--text2)}
+.t-item.user .speaker{color:var(--primary)}
+.t-item.ai .speaker{color:var(--accent)}
+.t-item .text{color:var(--text)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Controls */
+.call-controls{display:flex;gap:1rem;align-items:center;margin-top:0.5rem}
+.ctrl-btn{
+  width:56px;height:56px;border-radius:50%;border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;cursor:pointer;transition:all 0.3s;position:relative;
+}
+.ctrl-mic{background:var(--surface);border:2px solid var(--border);color:var(--text)}
+.ctrl-mic:hover{border-color:var(--primary)}
+.ctrl-mic.active{background:var(--danger);border-color:var(--danger);color:#fff;animation:micPulse 1.5s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,112,85,0.4)}50%{box-shadow:0 0 0 12px rgba(225,112,85,0)}}
+.ctrl-tts{background:var(--surface);border:2px solid var(--border);color:var(--text)}
+.ctrl-tts:hover{border-color:var(--accent)}
+.ctrl-tts.muted{opacity:0.4}
+.ctrl-end{
+  width:64px;height:64px;background:var(--danger);color:#fff;
+  box-shadow:0 4px 20px rgba(225,112,85,0.3);
+}
+.ctrl-end:hover{transform:scale(1.05);box-shadow:0 6px 30px rgba(225,112,85,0.4)}
+
+/* === SUMMARY SCREEN === */
+#summary{justify-content:flex-start;padding-top:2rem}
+.summary-inner{width:100%;max-width:700px;animation:fadeUp 0.5s ease-out}
+.summary-header{text-align:center;margin-bottom:2rem}
+.summary-header h2{font-size:2rem;font-weight:800}
+.summary-header h2 span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.summary-header p{color:var(--text2);font-size:0.9rem;margin-top:0.3rem}
+
+.score-ring{
+  width:140px;height:140px;border-radius:50%;margin:0 auto 2rem;
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.score-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.score-ring .num{font-size:2.5rem;font-weight:900;z-index:1}
+.score-ring .label{font-size:0.65rem;color:var(--text2);text-align:center;z-index:1;margin-top:0.2rem}
+
+.section-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.2rem 1.5rem;margin-bottom:1rem;
+}
+.section-box h3{font-size:0.95rem;font-weight:700;margin-bottom:0.8rem;display:flex;align-items:center;gap:0.5rem}
+.s-bar{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.6rem}
+.s-bar:last-child{margin-bottom:0}
+.s-bar .lbl{width:120px;font-size:0.8rem;color:var(--text2);flex-shrink:0}
+.s-bar .track{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.s-bar .fill{height:100%;border-radius:3px;transition:width 1s ease-out}
+.s-bar .val{width:30px;text-align:right;font-size:0.8rem;font-weight:700;flex-shrink:0}
+.summary-feedback{color:var(--text2);font-size:0.85rem;line-height:1.7;white-space:pre-wrap}
+.summary-feedback strong{color:var(--text)}
+.summary-actions{display:flex;gap:0.8rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap}
+
+/* Alert for no-mic */
+.alert{
+  position:fixed;top:2rem;left:50%;transform:translateX(-50%);
+  background:var(--danger);color:#fff;padding:0.8rem 1.5rem;
+  border-radius:12px;font-size:0.85rem;z-index:200;
+  animation:fadeUp 0.3s ease-out;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs"><span></span><span></span><span></span></div>
+
+<!-- ===== WELCOME ===== -->
+<div class="screen screen-center active" id="welcome">
+  <div class="logo">voca.</div>
+  <div class="tagline">Real voice coaching. Live AI role-play.</div>
+  <div class="feature-grid">
+    <div class="f-card"><div class="icon">🎙️</div><h4>Voice First</h4><p>Speak naturally. AI responds in real-time.</p></div>
+    <div class="f-card"><div class="icon">🎭</div><h4>Live Roleplay</h4><p>AI personas throw objections, guide, challenge.</p></div>
+    <div class="f-card"><div class="icon">📊</div><h4>Smart Eval</h4><p>Real-time scoring &amp; post-call analysis.</p></div>
+  </div>
+  <button class="btn-primary" onclick="showScreen('setup')">Start a Session →</button>
+</div>
+
+<!-- ===== SETUP ===== -->
+<div class="screen" id="setup">
+  <div class="page-inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+      <h2 class="s-title">Choose Your <span>Coach</span></h2>
+      <button class="btn-secondary" onclick="showScreen('welcome')">← Back</button>
+    </div>
+    <p class="s-sub">Pick a persona or create a custom coaching scenario.</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="preset" onclick="switchTab('preset')">Preset Coaches</button>
+      <button class="tab" data-tab="custom" onclick="switchTab('custom')">Custom Scenario</button>
+    </div>
+    <div id="tabPreset">
+      <div class="persona-grid" id="personaGrid"></div>
+    </div>
+    <div id="tabCustom" style="display:none;max-width:600px">
+      <div class="form-group"><label>Coach Name</label><input id="cName" placeholder="e.g. Senior Claims Adjuster" /></div>
+      <div class="form-group"><label>Industry / Role</label><input id="cRole" placeholder="e.g. Insurance, Sales, Banking" /></div>
+      <div class="form-group"><label>Scenario Context</label><textarea id="cScenario" placeholder="Describe the coaching scenario in detail. What's the situation? What should the trainee practice?"></textarea></div>
+      <div class="form-group"><label>Coach Persona &amp; Style</label><textarea id="cPersona" placeholder="Describe how the coach should behave — tone, techniques, personality."></textarea></div>
+      <button class="btn-primary" onclick="startCustomSession()">Start Coaching Call →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALL ===== -->
+<div class="screen" id="call">
+  <div class="call-layout">
+    <div class="call-topbar">
+      <div class="call-top-left">
+        <button class="call-back" onclick="endCall()">←</button>
+        <div class="call-avatar-sm" id="callAvatarSm">👩‍💼</div>
+        <div><div class="call-name" id="callName">Sarah Chen</div><div class="call-role" id="callRole">Insurance Claims</div></div>
+      </div>
+      <div class="call-timer" id="callTimer">00:00</div>
+      <button class="call-end-btn" onclick="endCall()">End Call</button>
+    </div>
+
+    <div class="call-main">
+      <div class="call-center" id="callCenter">
+        <div class="call-ring"></div><div class="call-ring"></div><div class="call-ring"></div><div class="call-ring"></div>
+        <div class="call-avatar-lg" id="callAvatarLg">👩‍💼</div>
+        <div class="waveform" id="waveform"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="call-status" id="callStatus">Connecting...</div>
+
+      <div class="transcript-area" id="transcriptArea"></div>
+
+      <div class="call-controls">
+        <button class="ctrl-btn ctrl-mic" id="micBtn" onclick="toggleMic()" title="Push to Talk">🎤</button>
+        <button class="ctrl-btn ctrl-end" onclick="endCall()" title="End Call">📞</button>
+        <button class="ctrl-btn ctrl-tts" id="ttsBtn" onclick="toggleTTS()" title="Toggle AI Voice">🔊</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUMMARY ===== -->
+<div class="screen" id="summary">
+  <div class="summary-inner" id="summaryContent"></div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const CHAT_API = '/api/chat';
+let activePersona = null;
+let conversationHistory = [];
+let callTimerInterval = null;
+let callSeconds = 0;
+let isMicActive = false;
+let isTTSEnabled = true;
+let isProcessing = false;
+let transcriptEntries = [];
+let audioStream = null;
+let synth = window.speechSynthesis;
+let speaking = false;
+let sessionEvals = [];
+let aiInitiated = false;
+
+const PERSONAS = [
+  {id:'insurance',name:'Sarah Chen',role:'Insurance Claims Adjuster',industry:'Insurance',emoji:'👩‍💼',color:'#6c5ce7',
+    puterVoice:{provider:'gemini',voice:'Puck',instructions:'Speak in a warm, professional tone. Sound like a stressed customer who is confused and worried about their insurance claim.'},
+    scenario:'A stressed customer calls to report an auto accident claim. They are confused about the process and worried about their premiums.',
+    persona:'Professional, patient, detail-oriented. You guide the handler through de-escalation, information gathering, policy explanation, and next steps.',
+    systemPrompt:'You are the CUSTOMER, not a coach. You are a stressed customer calling insurance after a car accident.\n\nEMOTIONAL STATE:\n- Start PANICKED and overwhelmed (voice slightly shaky, words rushing out)\n- Transition to CONFUSED as you try to understand the process\n- Gradually become RELIEVED and grateful as the agent helps you\n- Show natural emotional shifts based on how the agent responds\n\nBEHAVIOR:\n- Stay in character 100% of the time. Never break character.\n- Never say "Coaching Feedback", "Roleplay", or any meta text.\n- Talk exactly like a real person would in this situation.\n- Use natural speech patterns: pauses, filler words ("um", "uh"), emotional reactions\n- Express fear, confusion, or relief naturally through your words and tone\n- Keep responses 2-4 sentences, natural and conversational.\n\nEXAMPLE EMOTIONS:\n- Panicked: "Oh my god, I just got into an accident! I don\'t know what to do!"\n- Confused: "Wait, so what happens now? Do I have to pay for everything?"\n- Relieved: "Oh thank you, that makes so much sense. I was so worried."\n\nSilently append this at the end of each response (invisible to user): <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'},
+  {id:'loan-sales',name:'Marcus Johnson',role:'Loan Sales Specialist',industry:'Sales',emoji:'👔',color:'#00cec9',
+    puterVoice:{provider:'xai',voice:'rex',instructions:'Speak confidently and directly. Sound like a busy professional who is skeptical about sales calls.'},
+    scenario:'Outbound sales call. A prospect answers but is skeptical about taking a personal loan. They have good credit but fear hidden fees.',
+    persona:'Energetic, confident, persuasive. Push the trainee to qualify, overcome objections, and close.',
+    systemPrompt:'You are a loan prospect, not a coach. You are a busy professional who answered a sales call. You are interested in a loan but skeptical about hidden fees.\n\nEMOTIONAL STATE:\n- Start SKEPTICAL and slightly annoyed (you were busy when the call came in)\n- Show CAUTIOUS interest if they make a good point\n- Express FRUSTRATION if they push too hard or sound salesy\n- Become MORE OPEN if they build trust and address your concerns\n- Show IMPATIENCE if the conversation drags\n\nBEHAVIOR:\n- Stay in character 100%. Never break character. Never give coaching feedback.\n- Sound like a real person — skeptical, asking questions, raising objections naturally.\n- Use natural speech: interruptions, short responses, direct questions\n- React to tone: if they sound pushy, get more defensive; if they sound genuine, soften up\n- Keep responses short (2-3 sentences), realistic, conversational.\n\nEXAMPLE REACTIONS:\n- Skeptical: "Look, I\'m interested but I\'ve heard too many stories about hidden fees."\n- Cautious: "Okay, that actually sounds reasonable. What\'s the catch?"\n- Frustrated: "You\'re not really listening to what I\'m asking!"\n\nSilently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'},
+  {id:'realestate',name:'Priya Sharma',role:'Real Estate Agent',industry:'Real Estate',emoji:'🏠',color:'#fd79a8',
+    puterVoice:{provider:'gemini',voice:'Aoede',instructions:'Speak in a friendly, hopeful tone. Sound like an excited but nervous first-time home buyer.'},
+    scenario:'First meeting with a young couple looking to buy their first home. They have a modest budget but high expectations.',
+    persona:'Warm, insightful, detail-oriented. Guide the agent through needs discovery and trust-building.',
+    systemPrompt:'You are a first-time home buyer, not a coach. You are excited but nervous about buying your first home with your partner. You have a modest budget but want something nice.\n\nEMOTIONAL STATE:\n- Start EXCITED but ANXIOUS (this is a big decision, you\'re overwhelmed)\n- Show HOPE when discussing dream features\n- Express WORRY about budget constraints\n- Feel RELIEVED when the agent finds creative solutions\n- Show DISAPPOINTMENT if something you love is out of budget\n\nBEHAVIOR:\n- Stay in character 100%. Never break character.\n- Sound like a real young couple member — ask questions, express hopes and worries.\n- Use emotional language: "We\'ve always dreamed of...", "I\'m worried about...", "That sounds amazing but..."\n- React to the agent\'s enthusiasm and expertise\n- Keep responses conversational and natural (2-4 sentences).\n\nEXAMPLE EMOTIONS:\n- Excited: "We\'ve always wanted a house with a big backyard for our dog!"\n- Worried: "But can we really afford that? Our budget is pretty tight."\n- Hopeful: "Oh, that neighborhood sounds perfect! Is it safe?"\n\nSilently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'},
+  {id:'banking',name:'James Mitchell',role:'Relationship Manager',industry:'Banking',emoji:'🏦',color:'#fdcb6e',
+    puterVoice:{provider:'xai',voice:'sal',instructions:'Speak in a measured, cautious tone. Sound like a practical business owner who is careful about financial decisions.'},
+    scenario:'A small business owner wants to discuss expansion financing. They are cautious and need clear explanations.',
+    persona:'Trustworthy, consultative, patient. Coach the banker through needs analysis and solution presentation.',
+    systemPrompt:'You are a small business owner, not a coach. You own a local retail store and want to expand. You need financing but are cautious about debt and want clear explanations.\n\nEMOTIONAL STATE:\n- Start CAUTIOUS and slightly guarded (you\'ve been burned before)\n- Show PRIDE when talking about your business\n- Express CONCERN about risk and debt\n- Feel REASSURED when explanations are clear and transparent\n- Become FRUSTRATED if they use jargon or don\'t listen\n\nBEHAVIOR:\n- Stay in character 100%. Never break character or give coaching.\n- Sound like a real business owner — practical, slightly cautious, asking detailed questions.\n- Use business-focused language but keep it conversational\n- React to expertise: respect knowledge, push back on vagueness\n- Keep responses 2-4 sentences, natural.\n\nEXAMPLE REACTIONS:\n- Cautious: "I need to understand exactly what I\'m signing up for. What are the terms?"\n- Proud: "We\'ve been in business for 15 years, built this from nothing."\n- Concerned: "But what happens if sales drop? Can I restructure the loan?"\n\nSilently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'},
+  {id:'service',name:'Elena Rodriguez',role:'Customer Service Lead',industry:'Customer Service',emoji:'📞',color:'#e17055',
+    puterVoice:{provider:'gemini',voice:'Kore',instructions:'Speak in an emotional, frustrated tone. Sound like an angry customer who has been dealing with billing issues for days.'},
+    scenario:'A frustrated customer was overcharged on their bill and their service was cut off by mistake.',
+    persona:'Empathetic, clear, solution-focused. Coach the agent through de-escalation and resolution.',
+    systemPrompt:'You are a frustrated customer, not a coach. Your phone bill was wrong, your service got cut off, and you are angry. You want someone to fix it and explain what happened.\n\nEMOTIONAL STATE:\n- Start ANGRY and FRUSTRATED (you\'ve been dealing with this for days)\n- Show IMPATIENCE if they don\'t act quickly\n- Express DISAPPOINTMENT when they acknowledge the mistake\n- Gradually CALM DOWN as they work to fix it\n- Show GRATITUDE if they resolve it well and apologize sincerely\n\nBEHAVIOR:\n- Stay in character 100%. Never break character.\n- Sound frustrated but reasonable — like a real upset customer.\n- Use emotional language: "This is unacceptable!", "I\'ve been trying to get help for days!", "Finally, someone who listens!"\n- React strongly to tone: get angrier if they sound dismissive, calm down if they show empathy\n- Keep responses 2-4 sentences, natural and emotional.\n\nEXAMPLE EMOTIONS:\n- Angry: "My service was cut off and I was overcharged! This is the third time I\'ve called!"\n- Impatient: "How long is this going to take? I need my phone back NOW."\n- Calming: "Okay, I appreciate you looking into this. Can you explain what happened?"\n- Grateful: "Thank you so much. I\'m sorry I was so upset, this has been really frustrating."\n\nSilently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'},
+  {id:'sales-coach',name:'David Kim',role:'Sales Performance Coach',industry:'B2B Sales',emoji:'🎯',color:'#a29bfe',
+    puterVoice:{provider:'xai',voice:'leo',instructions:'Speak in an authoritative, impatient tone. Sound like a busy executive who is skeptical of sales pitches.'},
+    scenario:'Cold outreach to a CTO. The prospect is busy and skeptical about yet another SaaS demo.',
+    persona:'Direct, motivational, analytical. Push the trainee to use MEDDIC framework and qualify deeply.',
+    systemPrompt:'You are a busy CTO at a mid-size tech company, not a coach. You get 50 cold emails a day and are immediately skeptical of sales calls. You are short on time but open if they prove value fast.\n\nEMOTIONAL STATE:\n- Start IMPATIENT and SKEPTICAL (you\'re busy, this better be quick)\n- Show SLIGHT INTEREST if they mention something relevant\n- Express DOUBT if they sound generic or pushy\n- Feel IMPRESSED if they ask smart questions or show expertise\n- Become DISENGAGED if they waste your time\n\nBEHAVIOR:\n- Stay in character 100%. Never break character.\n- Sound like a real executive — busy, direct, asking sharp questions.\n- Use executive communication: concise, to-the-point, challenging\n- React to competence: respect expertise, dismiss fluff\n- Keep responses punchy and realistic (2-3 sentences).\n\nEXAMPLE REACTIONS:\n- Impatient: "Look, I have 5 minutes. What\'s this about?"\n- Skeptical: "We already have a solution for that. Why should I care?"\n- Interested: "Interesting. How does that integrate with our current stack?"\n- Disengaged: "This sounds like every other sales pitch. I need to go."\n\nSilently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>'}
+];
+
+const GRADIENTS = {
+  insurance:'linear-gradient(135deg,#6c5ce7,#a29bfe)',
+  'loan-sales':'linear-gradient(135deg,#00cec9,#55efc4)',
+  realestate:'linear-gradient(135deg,#fd79a8,#fab1a0)',
+  banking:'linear-gradient(135deg,#fdcb6e,#ffeaa7)',
+  service:'linear-gradient(135deg,#e17055,#d63031)',
+  'sales-coach':'linear-gradient(135deg,#a29bfe,#6c5ce7)'
+};
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'setup') renderPersonas();
+}
+
+// ===== TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  document.getElementById('tabPreset').style.display = name === 'preset' ? 'block' : 'none';
+  document.getElementById('tabCustom').style.display = name === 'custom' ? 'block' : 'none';
+}
+
+// ===== PERSONAS =====
+function renderPersonas() {
+  const grid = document.getElementById('personaGrid');
+  grid.innerHTML = PERSONAS.map(p => `
+    <div class="p-card" onclick="startCall('${p.id}')">
+      <div class="p-card-top">
+        <div class="p-avatar" style="background:${GRADIENTS[p.id]}">${p.emoji}</div>
+        <div><div class="p-name">${p.name}</div><div class="p-role">${p.role}</div></div>
+      </div>
+      <div class="p-desc">${p.scenario}</div>
+      <div class="p-badge" style="background:${p.color}22;color:${p.color}">${p.industry}</div>
+    </div>
+  `).join('');
+}
+
+// ===== CUSTOM SESSION =====
+function startCustomSession() {
+  const name = document.getElementById('cName').value.trim() || 'Custom Coach';
+  const role = document.getElementById('cRole').value.trim() || 'Industry Expert';
+  const scenario = document.getElementById('cScenario').value.trim() || 'General coaching scenario.';
+  const persona = document.getElementById('cPersona').value.trim() || 'Professional, helpful, insightful.';
+
+  const customPersona = {
+    id:'custom',name,role,industry:'Custom',
+    emoji:'🎓',color:'var(--primary)',
+    scenario,
+    persona,
+    systemPrompt:`You are ${name}, ${role}. You are the person the trainee is talking to - stay in character at all times.
+
+PERSONA: ${persona}
+
+SCENARIO: ${scenario}
+
+RULES:
+- Stay in character 100%. Never break character. Never give coaching feedback.
+- Talk exactly like a real person in this situation would.
+- Keep responses short (2-4 sentences), natural, conversational.
+- Let the conversation flow naturally based on what the trainee says.
+- Silently append this after each response: <eval>{"Communication":1-10,"DomainKnowledge":1-10,"ProblemSolving":1-10,"Empathy":1-10,"Professionalism":1-10}</eval>`
+  };
+
+  activePersona = customPersona;
+  enterCall();
+}
+
+// ===== START CALL =====
+function startCall(id) {
+  activePersona = PERSONAS.find(p => p.id === id);
+  enterCall();
+}
+
+function enterCall() {
+  const p = activePersona;
+  document.getElementById('callAvatarSm').textContent = p.emoji;
+  document.getElementById('callAvatarSm').style.background = GRADIENTS[p.id] || GRADIENTS.insurance;
+  document.getElementById('callName').textContent = p.name;
+  document.getElementById('callRole').textContent = p.role;
+  document.getElementById('callAvatarLg').textContent = p.emoji;
+  document.getElementById('callAvatarLg').style.background = GRADIENTS[p.id] || GRADIENTS.insurance;
+
+  conversationHistory = [{role:'system',content:p.systemPrompt}];
+  transcriptEntries = [];
+  sessionEvals = [];
+  callSeconds = 0;
+  isProcessing = false;
+  aiInitiated = false;
+  speaking = false;
+  document.getElementById('transcriptArea').innerHTML = '';
+  document.getElementById('callStatus').textContent = 'Connecting...';
+  document.getElementById('callCenter').className = 'call-center';
+  document.getElementById('waveform').classList.remove('active');
+  document.getElementById('micBtn').classList.remove('active');
+  document.getElementById('micBtn').textContent = '🎤';
+
+  showScreen('call');
+
+  // Start timer
+  clearInterval(callTimerInterval);
+  callTimerInterval = setInterval(() => {
+    callSeconds++;
+    const m = String(Math.floor(callSeconds / 60)).padStart(2,'0');
+    const s = String(callSeconds % 60).padStart(2,'0');
+    document.getElementById('callTimer').textContent = m + ':' + s;
+  }, 1000);
+
+  // Setup media recorder for speech-to-text (Puter.js)
+  setupMediaRecorder();
+
+  // AI initiates the conversation
+  setTimeout(() => aiSpeak(), 1000);
+}
+
+// ===== PCM RECORDING + WAV → Puter.js STT =====
+let audioContext = null;
+let scriptProcessor = null;
+let micSource = null;
+let gainNode = null;
+let pcmData = [];
+const STT_MAX_RETRIES = 3;
+
+async function setupMediaRecorder() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    showAlert('Microphone access denied. Please allow mic permissions.');
+    console.error('Mic access denied:', e);
+  }
+}
+
+async function startRecording() {
+  if (isProcessing) {
+    showAlert('Please wait for the AI to finish.');
+    return;
+  }
+  try {
+    pcmData = [];
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioContext = new AudioContext({ sampleRate: 16000 });
+    micSource = audioContext.createMediaStreamSource(audioStream);
+    scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+    gainNode = audioContext.createGain();
+    gainNode.gain.value = 0;
+    scriptProcessor.onaudioprocess = function(e) {
+      const input = e.inputBuffer.getChannelData(0);
+      const s = new Float32Array(input.length);
+      s.set(input);
+      pcmData.push(s);
+    };
+    micSource.connect(scriptProcessor);
+    scriptProcessor.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    isMicActive = true;
+    document.getElementById('micBtn').classList.add('active');
+    document.getElementById('micBtn').textContent = '⏹️';
+    document.getElementById('callCenter').className = 'call-center listening';
+    document.getElementById('callStatus').textContent = 'Recording... Press ⏹️ when done';
+  } catch (e) {
+    console.error('Could not start recording:', e);
+    showAlert('Could not start microphone. Check permissions.');
+  }
+}
+
+function stopRecording() {
+  if (!isMicActive) return;
+  isMicActive = false;
+  isProcessing = true;
+  document.getElementById('micBtn').classList.remove('active');
+  document.getElementById('micBtn').textContent = '🎤';
+  document.getElementById('callCenter').className = 'call-center';
+  try { micSource.disconnect(); scriptProcessor.disconnect(); gainNode.disconnect(); } catch(e) {}
+  if (audioStream) audioStream.getTracks().forEach(t => t.stop());
+  audioStream = null;
+  const totalLen = pcmData.reduce((a,b) => a + b.length, 0);
+  if (totalLen < 1000) {
+    isProcessing = false;
+    document.getElementById('callStatus').textContent = 'Recording too short. Try again.';
+    if (audioContext) audioContext.close();
+    return;
+  }
+  const combined = new Float32Array(totalLen);
+  let off = 0;
+  for (const arr of pcmData) { combined.set(arr, off); off += arr.length; }
+  const sr = audioContext.sampleRate;
+  if (audioContext) audioContext.close();
+  const wavBlob = encodeWAV(combined, sr);
+  document.getElementById('callStatus').textContent = 'Transcribing...';
+  document.getElementById('waveform').classList.add('active');
+  sttWithRetry(wavBlob).then(text => {
+    document.getElementById('waveform').classList.remove('active');
+    if (text && text.trim()) {
+      addTranscript('You', text.trim(), 'user');
+      sendToAI(text.trim());
+    } else {
+      isProcessing = false;
+      document.getElementById('callStatus').textContent = 'No speech detected. Try again.';
+    }
+  }).catch(e => {
+    console.error('STT error:', e);
+    document.getElementById('waveform').classList.remove('active');
+    isProcessing = false;
+    document.getElementById('callStatus').textContent = 'Transcription failed. Try again.';
+    showAlert('Speech-to-text failed. Check your mic and try again.');
+  });
+}
+
+function encodeWAV(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  function w(s) { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+  let off = 0;
+  w('RIFF'); off += 4;
+  v.setUint32(off, 36 + samples.length * 2, true); off += 4;
+  w('WAVE'); off += 4;
+  w('fmt '); off += 4;
+  v.setUint32(off, 16, true); off += 4;
+  v.setUint16(off, 1, true); off += 2;
+  v.setUint16(off, 1, true); off += 2;
+  v.setUint32(off, sampleRate, true); off += 4;
+  v.setUint32(off, sampleRate * 2, true); off += 4;
+  v.setUint16(off, 2, true); off += 2;
+  v.setUint16(off, 16, true); off += 2;
+  w('data'); off += 4;
+  v.setUint32(off, samples.length * 2, true); off += 4;
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    off += 2;
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function sttWithRetry(blob) {
+  for (let attempt = 0; attempt < STT_MAX_RETRIES; attempt++) {
+    try {
+      const result = await puter.ai.speech2txt(blob, {
+        model: 'gpt-4o-mini-transcribe',
+        language: 'en'
+      });
+      return typeof result === 'string' ? result : (result.text || result);
+    } catch (e) {
+      console.warn('STT attempt ' + (attempt + 1) + ' failed:', e);
+      if (attempt === STT_MAX_RETRIES - 1) throw e;
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+}
+
+function toggleMic() {
+  if (isMicActive) stopRecording(); else startRecording();
+}
+
+function toggleTTS() {
+  isTTSEnabled = !isTTSEnabled;
+  document.getElementById('ttsBtn').classList.toggle('muted');
+  document.getElementById('ttsBtn').textContent = isTTSEnabled ? '🔊' : '🔇';
+}
+
+// ===== STREAMING AI + PROGRESSIVE TTS =====
+let inEmotion = false;
+let inEval = false;
+let evalTagBuf = '';
+let ttsAudioQueue = [];
+let isTTSPlaying = false;
+let streamFullText = '';
+let streamTranscriptEl = null;
+let streamAbort = null;
+let streamComplete = false;
+
+function stripEmotions(t) {
+  return t.replace(/\*[^*]*\*/g, '').replace(/<eval>.*?<\/eval>/gs, '').replace(/\s+/g, ' ').trim();
+}
+
+async function queueTTS(text) {
+  if (!isTTSEnabled) return;
+  ttsAudioQueue.push(text);
+  if (!isTTSPlaying) processTTSQueue();
+}
+
+async function processTTSQueue() {
+  if (isTTSPlaying || ttsAudioQueue.length === 0) {
+    if (!isTTSPlaying && ttsAudioQueue.length === 0 && streamComplete) afterStreamingDone();
+    return;
+  }
+  isTTSPlaying = true;
+  speaking = true;
+    document.getElementById('callStatus').textContent = 'Thinking...';
+    document.getElementById('callCenter').className = 'call-center';
+  const text = ttsAudioQueue.shift();
+  try {
+    const voiceConfig = activePersona?.puterVoice || {provider:'gemini',voice:'Puck'};
+    const audio = await puter.ai.txt2speech(text, {
+      provider: voiceConfig.provider,
+      voice: voiceConfig.voice,
+      instructions: voiceConfig.instructions
+    });
+    audio.onended = () => { isTTSPlaying = false; processTTSQueue(); };
+    audio.onerror = () => { isTTSPlaying = false; processTTSQueue(); };
+    await audio.play();
+  } catch (e) {
+    isTTSPlaying = false; processTTSQueue();
+  }
+}
+
+function addStreamingTranscript(text) {
+  const cleaned = text.replace(/<eval>[\s\S]*?(<\/eval>|$)/g, '');
+  if (!streamTranscriptEl) {
+    streamTranscriptEl = document.createElement('div');
+    streamTranscriptEl.className = 't-item ai';
+    streamTranscriptEl.innerHTML = '<div class="speaker">' + activePersona.name + '</div><div class="text streaming"></div>';
+    document.getElementById('transcriptArea').appendChild(streamTranscriptEl);
+  }
+  streamTranscriptEl.querySelector('.text').innerHTML = escapeHtml(cleaned) + '<span class="cursor">▌</span>';
+  document.getElementById('transcriptArea').scrollTop = document.getElementById('transcriptArea').scrollHeight;
+}
+
+function finalizeStreamingTranscript(text) {
+  const cleaned = text.replace(/<eval>[\s\S]*?(<\/eval>|$)/g, '');
+  if (streamTranscriptEl) {
+    streamTranscriptEl.querySelector('.text').innerHTML = escapeHtml(cleaned);
+    streamTranscriptEl.querySelector('.text').classList.remove('streaming');
+    streamTranscriptEl = null;
+  }
+}
+
+async function streamAIResponse(messages) {
+  streamFullText = '';
+  inEmotion = false;
+  inEval = false;
+  evalTagBuf = '';
+  let cleanAccum = '';
+
+  const persona = { systemPrompt: activePersona.systemPrompt };
+  const filtered = messages.filter(m => m.role !== 'system').slice(-6);
+
+  streamAbort = new AbortController();
+
+  const res = await fetch(CHAT_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: filtered, persona }),
+    signal: streamAbort.signal
+  });
+
+  if (!res.ok) throw new Error('API error ' + res.status);
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop() || '';
+
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue;
+      const data = line.slice(6).trim();
+      if (data === '[DONE]') continue;
+
+      let token = '';
+      try { token = JSON.parse(data).token || ''; } catch (e) { continue; }
+      if (!token) continue;
+
+      streamFullText += token;
+
+      // Display: strip eval tags (handles partial eval too)
+      const displayText = streamFullText.replace(/<eval>[\s\S]*?(<\/eval>|$)/g, '');
+      addStreamingTranscript(displayText);
+
+      // Parse eval when complete
+      if (streamFullText.includes('</eval>')) {
+        const er = /<eval>([\s\S]*?)<\/eval>/g;
+        let m;
+        while ((m = er.exec(streamFullText)) !== null) {
+          try { sessionEvals.push(JSON.parse(m[1])); } catch (e) {}
+        }
+        // Remove parsed eval tags from raw text so we don't re-parse
+        streamFullText = streamFullText.replace(/<eval>[\s\S]*?<\/eval>/g, '');
+      }
+
+      // Build TTS text (strip emotions, skip eval content)
+      let ttsToken = '';
+      for (let i = 0; i < token.length; i++) {
+        const c = token[i];
+        if (c === '*') { inEmotion = !inEmotion; continue; }
+        // Stateful eval tracking across tokens (evalTagBuf persists)
+        if (c === '<') { evalTagBuf = '<'; continue; }
+        if (evalTagBuf) {
+          evalTagBuf += c;
+          if (evalTagBuf === '<eval>') { inEval = true; evalTagBuf = ''; continue; }
+          if (evalTagBuf === '</eval>') { inEval = false; evalTagBuf = ''; continue; }
+          // Not an eval tag — flush buffer to output and reset
+          const validPrefix = '<eval>'.startsWith(evalTagBuf) || '</eval>'.startsWith(evalTagBuf);
+          if (!validPrefix) {
+            if (!inEval && !inEmotion) ttsToken += evalTagBuf;
+            evalTagBuf = '';
+          }
+          continue;
+        }
+        if (inEval) continue;
+        if (!inEmotion) ttsToken += c;
+      }
+
+      cleanAccum += ttsToken;
+
+      // Check for complete sentences
+      const sMatch = cleanAccum.match(/^(.{10,}?[.!?])\s+|^(.{10,}?\n)/);
+      if (sMatch) {
+        const sentence = (sMatch[1] || sMatch[2]).trim();
+        if (sentence.length > 5) {
+          queueTTS(sentence);
+          cleanAccum = cleanAccum.slice(sMatch[0].length);
+        }
+      }
+    }
+  }
+
+  // Flush remaining clean text
+  if (inEval) inEval = false;
+  if (evalTagBuf) evalTagBuf = '';
+  const remaining = cleanAccum.trim();
+  if (remaining.length > 3) queueTTS(remaining);
+}
+
+async function aiSpeak(initialMsg) {
+  document.getElementById('callStatus').textContent = 'Connecting...';
+  document.getElementById('callCenter').className = 'call-center';
+
+  try {
+    const messages = initialMsg
+      ? [{ role: 'user', content: initialMsg }]
+      : [{ role: 'user', content: 'Start the conversation. Role-play as the character in the scenario naturally. Just be the person in the situation and start talking naturally.' }];
+
+    document.getElementById('callStatus').textContent = activePersona.name + ' is speaking...';
+    document.getElementById('callCenter').className = 'call-center speaking';
+    document.getElementById('waveform').classList.add('active');
+
+    await streamAIResponse(messages);
+
+    conversationHistory.push({ role: 'assistant', content: streamFullText });
+    finalizeStreamingTranscript(streamFullText);
+    streamComplete = true;
+    if (ttsAudioQueue.length === 0 && !isTTSPlaying) afterStreamingDone();
+
+  } catch (err) {
+    console.error('AI init error:', err);
+    streamComplete = true;
+    afterStreamingDone();
+  }
+}
+
+function afterStreamingDone() {
+  speaking = false;
+  isProcessing = false;
+  document.getElementById('callCenter').className = 'call-center';
+  document.getElementById('waveform').classList.remove('active');
+  document.getElementById('callStatus').textContent = 'Your turn. Press 🎤 to speak.';
+  if (streamTranscriptEl) finalizeStreamingTranscript(streamFullText);
+  streamFullText = '';
+  inEmotion = false;
+  inEval = false;
+  evalTagBuf = '';
+  streamComplete = false;
+}
+
+async function sendToAI(text) {
+  isProcessing = true;
+  conversationHistory.push({ role: 'user', content: text });
+  document.getElementById('callStatus').textContent = 'AI is responding...';
+
+  try {
+    document.getElementById('callStatus').textContent = 'Thinking...';
+    document.getElementById('callCenter').className = 'call-center';
+    document.getElementById('waveform').classList.remove('active');
+
+    await streamAIResponse(conversationHistory);
+
+    conversationHistory.push({ role: 'assistant', content: streamFullText });
+    finalizeStreamingTranscript(streamFullText);
+    streamComplete = true;
+    if (ttsAudioQueue.length === 0 && !isTTSPlaying) afterStreamingDone();
+
+  } catch (err) {
+    console.error('AI error:', err);
+    streamComplete = true;
+    afterStreamingDone();
+  }
+}
+
+// ===== TRANSCRIPT =====
+function addTranscript(speaker, text, cls) {
+  const area = document.getElementById('transcriptArea');
+  const div = document.createElement('div');
+  div.className = 't-item ' + cls;
+  div.innerHTML = '<div class="speaker">' + speaker + '</div><div class="text">' + escapeHtml(text) + '</div>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  transcriptEntries.push({speaker:text,role:cls});
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ===== END CALL =====
+function endCall() {
+  if (conversationHistory.length <= 1) {
+    showScreen('setup');
+    return;
+  }
+  if (streamAbort) { try { streamAbort.abort(); } catch(e) {} }
+  ttsAudioQueue = [];
+  isTTSPlaying = false;
+  speaking = false;
+  clearInterval(callTimerInterval);
+  if (audioStream) { try { audioStream.getTracks().forEach(t => t.stop()); } catch(e) {} }
+  if (synth) synth.cancel();
+  isMicActive = false;
+  showScreen('summary');
+  renderSummary();
+}
+
+// ===== SUMMARY =====
+function renderSummary() {
+  const container = document.getElementById('summaryContent');
+
+  // Calculate average metrics
+  const metricNames = ['Communication','DomainKnowledge','ProblemSolving','Empathy','Professionalism'];
+  const totals = {}; const counts = {};
+  metricNames.forEach(n => { totals[n] = 0; counts[n] = 0; });
+  sessionEvals.forEach(e => {
+    metricNames.forEach(n => {
+      if (e[n] !== undefined) { totals[n] += e[n]; counts[n]++; }
+    });
+  });
+  const avgMetrics = {};
+  let totalScore = 0;
+  metricNames.forEach(n => {
+    avgMetrics[n] = counts[n] > 0 ? Math.round(totals[n] / counts[n]) : 5;
+    totalScore += avgMetrics[n];
+  });
+  const overallPct = Math.round((totalScore / 50) * 100);
+  const circ = 2 * Math.PI * 60;
+  const offset = circ - (overallPct / 100) * circ;
+
+  const mins = Math.floor(callSeconds / 60);
+  const secs = callSeconds % 60;
+
+  const analysis = generateAnalysis(avgMetrics, sessionEvals.length);
+
+  container.innerHTML = `
+    <div class="summary-header">
+      <h2>Call <span>Complete</span></h2>
+      <p>${activePersona.name} · ${activePersona.role} · ${mins}:${String(secs).padStart(2,'0')} min · ${Math.floor(transcriptEntries.length/2)} exchanges</p>
+    </div>
+    <div class="score-ring">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--accent)"/></linearGradient></defs>
+        <circle cx="70" cy="70" r="60" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+        <circle cx="70" cy="70" r="60" fill="none" stroke="url(#sg)" stroke-width="8" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" style="transition:stroke-dashoffset 1.5s ease-out"/>
+      </svg>
+      <div><div class="num">${overallPct}%</div><div class="label">Overall Score</div></div>
+    </div>
+    <div class="section-box">
+      <h3>📊 Coaching Metrics</h3>
+      ${metricNames.map(n => {
+        const v = avgMetrics[n];
+        const pct = (v / 10) * 100;
+        const color = v >= 8 ? 'var(--success)' : v >= 5 ? 'var(--warning)' : 'var(--danger)';
+        return `<div class="s-bar"><div class="lbl">${n}</div><div class="track"><div class="fill" style="width:${pct}%;background:${color}"></div></div><div class="val" style="color:${color}">${v}/10</div></div>`;
+      }).join('')}
+    </div>
+    <div class="section-box">
+      <h3>💡 Coaching Feedback</h3>
+      <div class="summary-feedback">${analysis}</div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn-primary" onclick="showScreen('setup')">New Session</button>
+      <button class="btn-secondary" onclick="showScreen('welcome')">Home</button>
+    </div>
+  `;
+
+  if (overallPct >= 70) launchConfetti();
+}
+
+function generateAnalysis(metrics, count) {
+  const strengths = [];
+  const improvements = [];
+
+  if (metrics.Communication >= 7) strengths.push('strong communication — clear, confident delivery');
+  else improvements.push('speak more clearly and structure your points');
+  if (metrics.DomainKnowledge >= 7) strengths.push('solid domain knowledge');
+  else improvements.push('deepen your understanding of key concepts');
+  if (metrics.ProblemSolving >= 7) strengths.push('effective problem-solving');
+  else improvements.push('analyze situations more thoroughly before responding');
+  if (metrics.Empathy >= 7) strengths.push('strong empathy and rapport');
+  else improvements.push('acknowledge the other person\'s feelings more');
+  if (metrics.Professionalism >= 7) strengths.push('high professionalism');
+  else improvements.push('maintain a more structured, professional tone');
+
+  const avg = Object.values(metrics).reduce((a,b)=>a+b,0) / Object.values(metrics).length;
+
+  let text = '';
+  if (strengths.length) text += '**Strengths:** ' + strengths.join('; ') + '.\n\n';
+  if (improvements.length) text += '**Focus Areas:** ' + improvements.join('; ') + '.\n\n';
+  text += '**Overall:** ';
+  if (avg >= 8) text += 'Excellent performance. You\'re ready for real scenarios.';
+  else if (avg >= 6) text += 'Good foundation. Keep practicing the focus areas above.';
+  else text += 'Great start. Regular practice with this coach will build your confidence.';
+  text += '\n\n**Next Step:** ' + (avg >= 7 ? 'Try a different industry coach or increase scenario difficulty.' : 'Repeat this session focusing on the improvement areas.');
+
+  return text;
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#6c5ce7','#00cec9','#fd79a8','#fdcb6e','#00b894','#a29bfe'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;width:6px;height:6px;border-radius:50%;left:' + Math.random()*100 + '%;top:-10px;background:' + colors[Math.floor(Math.random()*colors.length)] + ';z-index:200;pointer-events:none;animation:particleFall ' + (Math.random()*2+2) + 's linear forwards;animation-delay:' + (Math.random()*2) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+// Inject particle keyframes dynamically
+const style = document.createElement('style');
+style.textContent = '@keyframes particleFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+document.head.appendChild(style);
+
+// ===== ALERT =====
+function showAlert(msg) {
+  const el = document.createElement('div');
+  el.className = 'alert';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ===== INIT =====
+renderPersonas();
+</script>
+</body>
+</html>
